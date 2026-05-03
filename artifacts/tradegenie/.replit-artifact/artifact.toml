@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "TradeGenie"
+version = "1.0.0"
+id = "artifacts/tradegenie"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21162
+
+[services.development]
+run = "pnpm --filter @workspace/tradegenie run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tradegenie", "run", "build" ]
+publicDir = "artifacts/tradegenie/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21162"
+BASE_PATH = "/"
