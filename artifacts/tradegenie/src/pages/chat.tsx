@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "@/components/language-selector";
-import { getLanguageLabel, type AILanguage } from "@/lib/language";
+import { type AILanguage } from "@/lib/language";
 
 interface ChatMessage {
   id: number;
@@ -90,7 +90,6 @@ export default function Chat() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block text-xs text-muted-foreground">{getLanguageLabel(language)}</div>
           <LanguageSelector value={language} onChange={setLanguage} />
           <button data-testid="button-clear-chat" onClick={clearChat} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" title="Clear chat">
             <Trash2 className="w-4 h-4" />

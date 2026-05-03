@@ -128,7 +128,7 @@ export default function Dashboard() {
                       </div>
                       <div className="text-xs text-muted-foreground font-mono mt-0.5">₹{m.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
-                    <div className={cn("flex items-center gap-1 text-sm font-semibold font-mono", m.direction === "up" ? "gain" : "loss")}>
+                    <div className={cn("flex items-center gap-1 text-sm font-semibold font-mono", m.direction === "up" ? "gain" : "loss")}> 
                       {m.direction === "up" ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                       {m.direction === "up" ? "+" : ""}{m.changePercent.toFixed(2)}%
                     </div>
@@ -143,7 +143,7 @@ export default function Dashboard() {
               <MessageSquare className="w-4 h-4 text-primary" />
               <h2 className="font-semibold text-foreground text-sm">AI Assistant</h2>
             </div>
-            <div className="text-xs text-muted-foreground">{language}</div>
+            <LanguageSelector value={language} onChange={setLanguage} />
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
