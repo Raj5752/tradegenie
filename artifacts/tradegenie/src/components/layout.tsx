@@ -1,8 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Star, Bell, MessageSquare, LogOut, TrendingUp } from "lucide-react";
-import { useLogout } from "@workspace/api-client-react";
+import { LayoutDashboard, Star, Bell, MessageSquare, Settings, TrendingUp } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SettingsDrawer } from "@/components/settings-drawer";
+import { LanguageSelector } from "@/components/language-selector";
+import { type AILanguage } from "@/lib/language";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -12,17 +15,9 @@ const navItems = [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [location, setLocation] = useLocation();
-  const logout = useLogout();
-
-  function handleLogout() {
-    logout.mutate(undefined, {
-      onSuccess: () => {
-        localStorage.removeItem("tradegenie_token");
-        setLocation("/login");
-      },
-    });
-  }
+  const [location] = useLocation();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [language, setLanguage] = useState<AILanguage>("en");
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -33,9 +28,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
           <span className="font-bold text-lg tracking-tight text-sidebar-foreground">TradeGenie</span>
         </div>
-        <Button variant="ghost" size="icon" onClick={handleLogout} className="text-sidebar-foreground hover:bg-sidebar-accent">
-          <LogOut className="w-5 h-5" />
-        </Button>
+        <div className="flex items-center gap-2">
+          <LanguageSelector value={language} onChange={setLanguage} />
+          <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} className="text-sidebar-foreground hover:bg-sidebar-accent">
+            <Settings className="w-5 h-5" />
+          </Button>
+        </div>
       </header>
 
       <main className="flex-1 pb-20 md:pb-0 overflow-auto">{children}</main>
@@ -61,6 +59,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
+
+      <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   );
 }
