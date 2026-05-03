@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { LanguageSelector } from "@/components/language-selector";
 import { type AILanguage } from "@/lib/language";
 
 interface ChatMessage {
@@ -76,7 +75,7 @@ export default function Dashboard() {
           <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Live Indian market overview</p>
         </div>
-        <LanguageSelector value={language} onChange={setLanguage} />
+        <div />
       </div>
 
       <section className="bg-card border border-card-border rounded-2xl p-4 md:p-5 space-y-4">
@@ -163,9 +162,7 @@ export default function Dashboard() {
             <MessageSquare className="w-4 h-4 text-primary" />
             <h2 className="font-semibold text-foreground text-sm">AI Assistant</h2>
           </div>
-          <div className="flex items-center gap-2">
-            <LanguageSelector value={language} onChange={setLanguage} />
-          </div>
+          <div className="flex items-center gap-2" />
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
