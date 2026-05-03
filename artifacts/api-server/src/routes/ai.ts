@@ -7,6 +7,9 @@ const router: IRouter = Router();
 const GROQ_KEY = process.env.GROQ_API_KEY ?? "";
 const GROQ_BASE = "https://api.groq.com/openai/v1/chat/completions";
 
+type AILanguage = "en" | "hi" | "bn" | "ta" | "te" | "mr" | "gu";
+const AI_LANGUAGES: AILanguage[] = ["en", "hi", "bn", "ta", "te", "mr", "gu"];
+
 async function callGroq(messages: { role: string; content: string }[], model = "llama-3.3-70b-versatile") {
   const res = await fetch(GROQ_BASE, {
     method: "POST",
@@ -22,6 +25,29 @@ async function callGroq(messages: { role: string; content: string }[], model = "
   }
   const data = await res.json() as { choices: { message: { content: string } }[] };
   return data.choices[0].message.content;
+}
+
+function resolveLanguage(input?: string | null): AILanguage {
+  return (AI_LANGUAGES.includes(input as AILanguage) ? input : "en") as AILanguage;
+}
+
+function getLanguageInstruction(language: AILanguage) {
+  switch (language) {
+    case "hi":
+      return "Respond in Hindi (हिंदी). Translate buy/sell/hold suggestions, reasoning, and analysis fully into Hindi. Use ₹ for all amounts.";
+    case "bn":
+      return "Respond in Bengali (বাংলা). Translate buy/sell/hold suggestions, reasoning, and analysis fully into Bengali. Use ₹ for all amounts.";
+    case "ta":
+      return "Respond in Tamil (தமிழ்). Translate buy/sell/hold suggestions, reasoning, and analysis fully into Tamil. Use ₹ for all amounts.";
+    case "te":
+      return "Respond in Telugu (తెలుగు). Translate buy/sell/hold suggestions, reasoning, and analysis fully into Telugu. Use ₹ for all amounts.";
+    case "mr":
+      return "Respond in Marathi (मराठी). Translate buy/sell/hold suggestions, reasoning, and analysis fully into Marathi. Use ₹ for all amounts.";
+    case "gu":
+      return "Respond in Gujarati (ગુજરાતી). Translate buy/sell/hold suggestions, reasoning, and analysis fully into Gujarati. Use ₹ for all amounts.";
+    default:
+      return "Respond in English. Keep buy/sell/hold suggestions and analysis in English. Use ₹ for all amounts.";
+  }
 }
 
 async function getMarketDataForSymbol(symbol: string) {
@@ -53,26 +79,15 @@ router.get("/ai/analyze/:symbol", requireAuth, async (req, res): Promise<void> =
     return;
   }
   const symbol = params.data.symbol.toUpperCase();
+  const language = resolveLanguage((req.query.language as string | undefined) ?? "en");
 
   try {
     const marketData = await getMarketDataForSymbol(symbol);
     const marketContext = marketData
-      ? `Current price: $${marketData.price}, Change: ${marketData.changePercent.toFixed(2)}%, Open: $${marketData.open}, High: $${marketData.high}, Low: $${marketData.low}, Volume: ${marketData.volume.toLocaleString()}`
+      ? `Current price: ₹${marketData.price}, Change: ${marketData.changePercent.toFixed(2)}%, Open: ₹${marketData.open}, High: ₹${marketData.high}, Low: ₹${marketData.low}, Volume: ${marketData.volume.toLocaleString()}`
       : "Market data currently unavailable.";
 
-    const prompt = `You are a professional trading analyst specialising in Indian equity markets (NSE and BSE). Analyse the stock symbol "${symbol}" and provide a trading recommendation. Prices are in Indian Rupees (INR).
-
-Market Data: ${marketContext}
-
-Respond ONLY with a valid JSON object (no markdown, no code fences) in this exact format:
-{
-  "recommendation": "BUY" | "SELL" | "HOLD",
-  "confidence": <number 0-100>,
-  "reasoning": "<2-3 sentence explanation referencing Indian market context>",
-  "keyFactors": ["<factor1>", "<factor2>", "<factor3>"],
-  "riskLevel": "LOW" | "MEDIUM" | "HIGH",
-  "priceTarget": <number in INR or null>
-}`;
+    const prompt = `You are a professional trading analyst specialising in Indian equity markets (NSE and BSE). Analyse the stock symbol "${symbol}" and provide a trading recommendation. Prices are in Indian Rupees (INR).\n\n${getLanguageInstruction(language)}\n\nMarket Data: ${marketContext}\n\nRespond ONLY with a valid JSON object (no markdown, no code fences) in this exact format:\n{\n  "recommendation": "BUY" | "SELL" | "HOLD",\n  "confidence": <number 0-100>,\n  "reasoning": "<2-3 sentence explanation in the selected language referencing Indian market context>",\n  "keyFactors": ["<factor1>", "<factor2>", "<factor3>"],\n  "riskLevel": "LOW" | "MEDIUM" | "HIGH",\n  "priceTarget": <number in INR or null>\n}`;
 
     const raw = await callGroq([{ role: "user", content: prompt }]);
     let analysis: {
@@ -115,7 +130,8 @@ router.post("/ai/chat", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const systemPrompt = `You are TradeGenie, an expert AI trading assistant specialising in Indian equity markets — NSE (National Stock Exchange) and BSE (Bombay Stock Exchange). You help users make informed trading decisions about Indian stocks. All prices and targets you mention are in Indian Rupees (₹). You are knowledgeable about SEBI regulations, Nifty 50, Sensex, Indian sectoral trends, FII/DII activity, and Indian macroeconomics. Always remind users that trading involves risk and to do their own research.${parsed.data.context ? ` Context: ${parsed.data.context}` : ""}`;
+  const language = resolveLanguage((parsed.data as { language?: string }).language ?? "en");
+  const systemPrompt = `You are TradeGenie, an expert AI trading assistant specialising in Indian equity markets — NSE (National Stock Exchange) and BSE (Bombay Stock Exchange). You help users make informed trading decisions about Indian stocks. All prices and targets you mention are in Indian Rupees (₹). You are knowledgeable about SEBI regulations, Nifty 50, Sensex, Indian sectoral trends, FII/DII activity, and Indian macroeconomics. ${getLanguageInstruction(language)} Always remind users that trading involves risk and to do their own research.${parsed.data.context ? ` Context: ${parsed.data.context}` : ""}`;
 
   try {
     const reply = await callGroq([

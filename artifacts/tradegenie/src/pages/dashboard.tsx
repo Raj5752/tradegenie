@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { LanguageSelector } from "@/components/language-selector";
+import { type AILanguage } from "@/lib/language";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -21,6 +23,7 @@ interface ChatMessage {
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
+  const [language, setLanguage] = useState<AILanguage>("en");
   const { data: summary, isLoading: summaryLoading } = useGetDashboardSummary({
     query: { queryKey: getGetDashboardSummaryQueryKey() },
   });
@@ -42,7 +45,7 @@ export default function Dashboard() {
     setInput("");
     setMessages((prev) => [...prev, { role: "user", content: userMsg }]);
     chat.mutate(
-      { data: { message: userMsg } },
+      { data: { message: userMsg, language } as never },
       {
         onSuccess: (res) => {
           setMessages((prev) => [...prev, { role: "assistant", content: res.reply }]);
@@ -56,13 +59,14 @@ export default function Dashboard() {
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Your trading overview at a glance</p>
+      <div className="flex items-start md:items-center justify-between gap-3 flex-col md:flex-row">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Your trading overview at a glance</p>
+        </div>
+        <LanguageSelector value={language} onChange={setLanguage} />
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {summaryLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
@@ -73,11 +77,7 @@ export default function Dashboard() {
           ))
         ) : (
           <>
-            <div
-              data-testid="stat-watchlist"
-              onClick={() => setLocation("/watchlist")}
-              className="bg-card border border-card-border rounded-xl p-4 cursor-pointer hover:border-primary/50 transition-colors group"
-            >
+            <div data-testid="stat-watchlist" onClick={() => setLocation("/watchlist")} className="bg-card border border-card-border rounded-xl p-4 cursor-pointer hover:border-primary/50 transition-colors group">
               <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
                 <Star className="w-4 h-4" />
                 <span>Watchlist</span>
@@ -85,12 +85,7 @@ export default function Dashboard() {
               <div className="text-3xl font-bold text-foreground font-mono">{summary?.watchlistCount ?? 0}</div>
               <div className="text-xs text-muted-foreground mt-1">symbols tracked</div>
             </div>
-
-            <div
-              data-testid="stat-active-alerts"
-              onClick={() => setLocation("/alerts")}
-              className="bg-card border border-card-border rounded-xl p-4 cursor-pointer hover:border-primary/50 transition-colors"
-            >
+            <div data-testid="stat-active-alerts" onClick={() => setLocation("/alerts")} className="bg-card border border-card-border rounded-xl p-4 cursor-pointer hover:border-primary/50 transition-colors">
               <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
                 <Bell className="w-4 h-4" />
                 <span>Active Alerts</span>
@@ -98,12 +93,7 @@ export default function Dashboard() {
               <div className="text-3xl font-bold text-foreground font-mono">{summary?.activeAlertsCount ?? 0}</div>
               <div className="text-xs text-muted-foreground mt-1">price alerts watching</div>
             </div>
-
-            <div
-              data-testid="stat-triggered-alerts"
-              onClick={() => setLocation("/alerts")}
-              className="bg-card border border-card-border rounded-xl p-4 cursor-pointer hover:border-primary/50 transition-colors"
-            >
+            <div data-testid="stat-triggered-alerts" onClick={() => setLocation("/alerts")} className="bg-card border border-card-border rounded-xl p-4 cursor-pointer hover:border-primary/50 transition-colors">
               <div className="flex items-center gap-2 text-sm mb-2 text-yellow-500">
                 <AlertTriangle className="w-4 h-4" />
                 <span>Triggered</span>
@@ -115,9 +105,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Market Movers + Quick Chat */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Market Movers */}
         <div className="bg-card border border-card-border rounded-xl overflow-hidden">
           <div className="flex items-center gap-2 px-4 py-3 border-b border-card-border">
             <Activity className="w-4 h-4 text-primary" />
@@ -132,12 +120,7 @@ export default function Dashboard() {
                   </div>
                 ))
               : movers?.map((m) => (
-                  <div
-                    key={m.symbol}
-                    data-testid={`mover-${m.symbol}`}
-                    onClick={() => setLocation(`/analyze/${m.symbol}`)}
-                    className="flex items-center justify-between px-4 py-3 hover:bg-muted/40 cursor-pointer transition-colors"
-                  >
+                  <div key={m.symbol} data-testid={`mover-${m.symbol}`} onClick={() => setLocation(`/analyze/${m.symbol}`)} className="flex items-center justify-between px-4 py-3 hover:bg-muted/40 cursor-pointer transition-colors">
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-sm text-foreground font-mono">{m.symbol}</span>
@@ -154,56 +137,30 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Quick Chat */}
         <div className="bg-card border border-card-border rounded-xl overflow-hidden flex flex-col" style={{ minHeight: 360 }}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-card-border">
             <div className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-primary" />
               <h2 className="font-semibold text-foreground text-sm">AI Assistant</h2>
             </div>
-            <Link href="/chat">
-              <span className="text-xs text-primary hover:underline cursor-pointer">Full chat</span>
-            </Link>
+            <div className="text-xs text-muted-foreground">{language}</div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {messages.map((msg, i) => (
               <div key={i} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
-                <div
-                  className={cn(
-                    "max-w-[85%] rounded-xl px-3 py-2 text-sm leading-relaxed",
-                    msg.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-foreground"
-                  )}
-                >
+                <div className={cn("max-w-[85%] rounded-xl px-3 py-2 text-sm leading-relaxed", msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground")}>
                   {msg.content}
                 </div>
               </div>
             ))}
-            {chat.isPending && (
-              <div className="flex justify-start">
-                <div className="bg-muted rounded-xl px-3 py-2 text-sm text-muted-foreground animate-pulse">Thinking...</div>
-              </div>
-            )}
+            {chat.isPending && <div className="flex justify-start"><div className="bg-muted rounded-xl px-3 py-2 text-sm text-muted-foreground animate-pulse">Thinking...</div></div>}
             <div ref={messagesEndRef} />
           </div>
 
           <div className="px-4 py-3 border-t border-card-border flex gap-2">
-            <Input
-              data-testid="input-chat-message"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendMessage()}
-              placeholder="Ask about any stock or market..."
-              className="flex-1 text-sm"
-            />
-            <Button
-              data-testid="button-send-chat"
-              size="icon"
-              onClick={sendMessage}
-              disabled={chat.isPending || !input.trim()}
-            >
+            <Input data-testid="input-chat-message" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendMessage()} placeholder="Ask about any stock or market..." className="flex-1 text-sm" />
+            <Button data-testid="button-send-chat" size="icon" onClick={sendMessage} disabled={chat.isPending || !input.trim()}>
               <Send className="w-4 h-4" />
             </Button>
           </div>

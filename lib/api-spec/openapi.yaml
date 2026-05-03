@@ -21,7 +21,6 @@ tags:
     description: AI analysis operations
   - name: dashboard
     description: Dashboard summary operations
-
 paths:
   /healthz:
     get:
@@ -35,7 +34,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-
   /auth/register:
     post:
       operationId: register
@@ -66,7 +64,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /auth/login:
     post:
       operationId: login
@@ -91,7 +88,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /auth/logout:
     post:
       operationId: logout
@@ -104,7 +100,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
-
   /auth/me:
     get:
       operationId: getMe
@@ -118,256 +113,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/User"
         "401":
-          description: Not authenticated
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  /watchlist:
-    get:
-      operationId: getWatchlist
-      tags: [watchlist]
-      summary: Get user watchlist
-      responses:
-        "200":
-          description: Watchlist items
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/WatchlistItem"
-    post:
-      operationId: addToWatchlist
-      tags: [watchlist]
-      summary: Add symbol to watchlist
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AddWatchlistBody"
-      responses:
-        "201":
-          description: Added to watchlist
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/WatchlistItem"
-        "409":
-          description: Already in watchlist
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /watchlist/{id}:
-    delete:
-      operationId: removeFromWatchlist
-      tags: [watchlist]
-      summary: Remove symbol from watchlist
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "204":
-          description: Removed from watchlist
-        "404":
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /alerts:
-    get:
-      operationId: getAlerts
-      tags: [alerts]
-      summary: Get user price alerts
-      responses:
-        "200":
-          description: Price alerts
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/PriceAlert"
-    post:
-      operationId: createAlert
-      tags: [alerts]
-      summary: Create a price alert
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateAlertBody"
-      responses:
-        "201":
-          description: Alert created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PriceAlert"
-
-  /alerts/{id}:
-    patch:
-      operationId: updateAlert
-      tags: [alerts]
-      summary: Update an alert
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateAlertBody"
-      responses:
-        "200":
-          description: Alert updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PriceAlert"
-    delete:
-      operationId: deleteAlert
-      tags: [alerts]
-      summary: Delete an alert
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "204":
-          description: Alert deleted
-
-  /market/quote/{symbol}:
-    get:
-      operationId: getQuote
-      tags: [market]
-      summary: Get real-time quote for a symbol
-      parameters:
-        - name: symbol
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Quote data
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Quote"
-        "404":
-          description: Symbol not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /market/search:
-    get:
-      operationId: searchSymbols
-      tags: [market]
-      summary: Search for stock/crypto symbols
-      parameters:
-        - name: q
-          in: query
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Search results
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/SymbolSearchResult"
-
-  /market/history/{symbol}:
-    get:
-      operationId: getPriceHistory
-      tags: [market]
-      summary: Get historical price data
-      parameters:
-        - name: symbol
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: interval
-          in: query
-          schema:
-            type: string
-            default: "daily"
-      responses:
-        "200":
-          description: Historical price data
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/PricePoint"
-
-  /ai/analyze/{symbol}:
-    get:
-      operationId: analyzeSymbol
-      tags: [ai]
-      summary: Get AI analysis and buy/sell suggestion for a symbol
-      parameters:
-        - name: symbol
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: AI analysis
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AIAnalysis"
-
-  /ai/chat:
-    post:
-      operationId: chatWithAssistant
-      tags: [ai]
-      summary: Chat with AI trading assistant
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ChatBody"
-      responses:
-        "200":
-          description: AI response
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ChatResponse"
-
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
       tags: [dashboard]
-      summary: Get dashboard summary with watchlist overview and alert counts
+      summary: Get dashboard summary
       responses:
         "200":
           description: Dashboard summary
@@ -375,7 +130,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DashboardSummary"
-
   /dashboard/market-movers:
     get:
       operationId: getMarketMovers
@@ -390,7 +144,112 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MarketMover"
-
+  /market/quote/{symbol}:
+    get:
+      operationId: getQuote
+      tags: [market]
+      summary: Get market quote
+      parameters:
+        - in: path
+          name: symbol
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+  /market/search:
+    get:
+      operationId: searchSymbols
+      tags: [market]
+      summary: Search symbols
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Symbols
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SymbolSearchResult"
+  /market/history/{symbol}:
+    get:
+      operationId: getPriceHistory
+      tags: [market]
+      summary: Get price history
+      parameters:
+        - in: path
+          name: symbol
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: interval
+          required: false
+          schema:
+            type: string
+            enum: [daily, intraday]
+      responses:
+        "200":
+          description: Price history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PriceHistoryPoint"
+  /ai/analyze/{symbol}:
+    get:
+      operationId: analyzeSymbol
+      tags: [ai]
+      summary: Analyze symbol
+      parameters:
+        - in: path
+          name: symbol
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: language
+          required: false
+          schema:
+            type: string
+            enum: [en, hi, bn, ta, te, mr, gu]
+      responses:
+        "200":
+          description: Analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AIAnalysis"
+  /ai/chat:
+    post:
+      operationId: chatWithAssistant
+      tags: [ai]
+      summary: Chat with assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatWithAssistantBody"
+      responses:
+        "200":
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
 components:
   schemas:
     HealthStatus:
@@ -399,21 +258,36 @@ components:
         status:
           type: string
       required: [status]
-
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
       required: [error]
-
     MessageResponse:
       type: object
       properties:
         message:
           type: string
       required: [message]
-
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required: [name, email, password]
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
     User:
       type: object
       properties:
@@ -425,8 +299,8 @@ components:
           type: string
         createdAt:
           type: string
+          format: date-time
       required: [id, email, name, createdAt]
-
     AuthResponse:
       type: object
       properties:
@@ -435,97 +309,34 @@ components:
         token:
           type: string
       required: [user, token]
-
-    RegisterBody:
+    DashboardSummary:
       type: object
       properties:
-        email:
-          type: string
-        password:
-          type: string
-        name:
-          type: string
-      required: [email, password, name]
-
-    LoginBody:
-      type: object
-      properties:
-        email:
-          type: string
-        password:
-          type: string
-      required: [email, password]
-
-    WatchlistItem:
-      type: object
-      properties:
-        id:
+        watchlistCount:
           type: integer
-        userId:
+        activeAlertsCount:
           type: integer
-        symbol:
-          type: string
-        name:
-          type: string
-        type:
-          type: string
-        addedAt:
-          type: string
-      required: [id, userId, symbol, name, type, addedAt]
-
-    AddWatchlistBody:
+        triggeredAlertsCount:
+          type: integer
+        topGainer:
+          nullable: true
+        topLoser:
+          nullable: true
+      required: [watchlistCount, activeAlertsCount, triggeredAlertsCount, topGainer, topLoser]
+    MarketMover:
       type: object
       properties:
         symbol:
           type: string
         name:
           type: string
-        type:
-          type: string
-      required: [symbol, name, type]
-
-    PriceAlert:
-      type: object
-      properties:
-        id:
-          type: integer
-        userId:
-          type: integer
-        symbol:
-          type: string
-        condition:
-          type: string
-        targetPrice:
+        price:
           type: number
-        isActive:
-          type: boolean
-        triggeredAt:
-          type: ["string", "null"]
-        createdAt:
-          type: string
-      required: [id, userId, symbol, condition, targetPrice, isActive, createdAt]
-
-    CreateAlertBody:
-      type: object
-      properties:
-        symbol:
-          type: string
-        condition:
-          type: string
-        targetPrice:
+        changePercent:
           type: number
-      required: [symbol, condition, targetPrice]
-
-    UpdateAlertBody:
-      type: object
-      properties:
-        isActive:
-          type: boolean
-        targetPrice:
-          type: number
-        condition:
+        direction:
           type: string
-
+      required: [symbol, name, price, changePercent, direction]
     Quote:
       type: object
       properties:
@@ -548,7 +359,6 @@ components:
         latestTradingDay:
           type: string
       required: [symbol, price, change, changePercent, open, high, low, volume, latestTradingDay]
-
     SymbolSearchResult:
       type: object
       properties:
@@ -561,8 +371,7 @@ components:
         region:
           type: string
       required: [symbol, name, type, region]
-
-    PricePoint:
+    PriceHistoryPoint:
       type: object
       properties:
         date:
@@ -578,7 +387,6 @@ components:
         volume:
           type: integer
       required: [date, open, high, low, close, volume]
-
     AIAnalysis:
       type: object
       properties:
@@ -597,20 +405,24 @@ components:
         riskLevel:
           type: string
         priceTarget:
-          type: ["number", "null"]
+          type: number
+          nullable: true
         generatedAt:
           type: string
-      required: [symbol, recommendation, confidence, reasoning, keyFactors, riskLevel, generatedAt]
-
-    ChatBody:
+          format: date-time
+      required: [symbol, recommendation, confidence, reasoning, keyFactors, riskLevel, priceTarget, generatedAt]
+    ChatWithAssistantBody:
       type: object
       properties:
         message:
           type: string
         context:
-          type: ["string", "null"]
+          type: string
+          nullable: true
+        language:
+          type: string
+          enum: [en, hi, bn, ta, te, mr, gu]
       required: [message]
-
     ChatResponse:
       type: object
       properties:
@@ -618,34 +430,5 @@ components:
           type: string
         timestamp:
           type: string
+          format: date-time
       required: [reply, timestamp]
-
-    DashboardSummary:
-      type: object
-      properties:
-        watchlistCount:
-          type: integer
-        activeAlertsCount:
-          type: integer
-        triggeredAlertsCount:
-          type: integer
-        topGainer:
-          type: ["string", "null"]
-        topLoser:
-          type: ["string", "null"]
-      required: [watchlistCount, activeAlertsCount, triggeredAlertsCount]
-
-    MarketMover:
-      type: object
-      properties:
-        symbol:
-          type: string
-        name:
-          type: string
-        price:
-          type: number
-        changePercent:
-          type: number
-        direction:
-          type: string
-      required: [symbol, name, price, changePercent, direction]
