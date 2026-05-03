@@ -13,10 +13,10 @@ interface ChatMessage {
 }
 
 const QUICK_PROMPTS = [
-  "What's the best strategy for volatile markets?",
-  "Explain support and resistance levels",
-  "How do I read RSI indicators?",
-  "What are the safest blue-chip stocks?",
+  "What is the outlook for Nifty 50 this week?",
+  "Compare Reliance vs TCS for long-term investment",
+  "How do FII/DII flows affect the Indian market?",
+  "Which Indian sectors are leading the Sensex rally?",
 ];
 
 export default function Chat() {
@@ -25,7 +25,7 @@ export default function Chat() {
     {
       id: 0,
       role: "assistant",
-      content: "Hello! I'm TradeGenie, your AI-powered trading assistant. I can help you with market analysis, trading strategies, technical indicators, and more. What would you like to know?",
+      content: "Hello! I'm TradeGenie, your AI assistant for Indian stock markets. I cover NSE and BSE stocks, Nifty 50, Sensex, and Indian sectoral trends. All prices are in \u20b9. What would you like to know?",
       timestamp: new Date().toISOString(),
     },
   ]);

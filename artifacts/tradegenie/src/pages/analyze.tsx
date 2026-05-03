@@ -90,7 +90,7 @@ export default function Analyze() {
             <Skeleton className="h-4 w-24 mt-1" />
           ) : quote ? (
             <div className="text-sm text-muted-foreground">
-              ${quote.price.toLocaleString(undefined, { minimumFractionDigits: 2 })} • Vol {(quote.volume / 1000000).toFixed(1)}M
+              ₹{quote.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })} • Vol {(quote.volume / 1000000).toFixed(2)}M
             </div>
           ) : null}
         </div>
@@ -111,9 +111,9 @@ export default function Analyze() {
       {!quoteLoading && quote && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: "Open", value: `$${quote.open.toFixed(2)}` },
-            { label: "High", value: `$${quote.high.toFixed(2)}` },
-            { label: "Low", value: `$${quote.low.toFixed(2)}` },
+            { label: "Open", value: `₹${quote.open.toLocaleString("en-IN", { minimumFractionDigits: 2 })}` },
+            { label: "High", value: `₹${quote.high.toLocaleString("en-IN", { minimumFractionDigits: 2 })}` },
+            { label: "Low", value: `₹${quote.low.toLocaleString("en-IN", { minimumFractionDigits: 2 })}` },
             { label: "Volume", value: `${(quote.volume / 1000000).toFixed(2)}M` },
           ].map((stat) => (
             <div key={stat.label} className="bg-card border border-card-border rounded-lg p-3">
@@ -158,7 +158,7 @@ export default function Analyze() {
                     borderRadius: "8px",
                     fontSize: 12,
                   }}
-                  formatter={(v: number) => [`$${v.toFixed(2)}`, "Close"]}
+                  formatter={(v: number) => [`₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`, "Close"]}
                 />
                 <Line
                   type="monotone"
@@ -234,7 +234,7 @@ export default function Analyze() {
                   {analysis.priceTarget && (
                     <div className="flex items-center gap-1.5">
                       <Target className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">Target: <span className="font-mono font-semibold text-foreground">${analysis.priceTarget.toFixed(2)}</span></span>
+                      <span className="text-xs text-muted-foreground">Target: <span className="font-mono font-semibold text-foreground">₹{analysis.priceTarget.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></span>
                     </div>
                   )}
                 </div>

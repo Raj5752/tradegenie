@@ -60,7 +60,7 @@ router.get("/ai/analyze/:symbol", requireAuth, async (req, res): Promise<void> =
       ? `Current price: $${marketData.price}, Change: ${marketData.changePercent.toFixed(2)}%, Open: $${marketData.open}, High: $${marketData.high}, Low: $${marketData.low}, Volume: ${marketData.volume.toLocaleString()}`
       : "Market data currently unavailable.";
 
-    const prompt = `You are a professional trading analyst. Analyze the stock/crypto symbol "${symbol}" and provide a trading recommendation.
+    const prompt = `You are a professional trading analyst specialising in Indian equity markets (NSE and BSE). Analyse the stock symbol "${symbol}" and provide a trading recommendation. Prices are in Indian Rupees (INR).
 
 Market Data: ${marketContext}
 
@@ -68,10 +68,10 @@ Respond ONLY with a valid JSON object (no markdown, no code fences) in this exac
 {
   "recommendation": "BUY" | "SELL" | "HOLD",
   "confidence": <number 0-100>,
-  "reasoning": "<2-3 sentence explanation>",
+  "reasoning": "<2-3 sentence explanation referencing Indian market context>",
   "keyFactors": ["<factor1>", "<factor2>", "<factor3>"],
   "riskLevel": "LOW" | "MEDIUM" | "HIGH",
-  "priceTarget": <number or null>
+  "priceTarget": <number in INR or null>
 }`;
 
     const raw = await callGroq([{ role: "user", content: prompt }]);
@@ -115,7 +115,7 @@ router.post("/ai/chat", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const systemPrompt = `You are TradeGenie, an expert AI trading assistant. You help users make informed trading decisions about stocks and cryptocurrencies. You provide clear, concise, and actionable insights. You are knowledgeable about technical analysis, fundamental analysis, market trends, and risk management. Always remind users that trading involves risk and to do their own research.${parsed.data.context ? ` Context: ${parsed.data.context}` : ""}`;
+  const systemPrompt = `You are TradeGenie, an expert AI trading assistant specialising in Indian equity markets — NSE (National Stock Exchange) and BSE (Bombay Stock Exchange). You help users make informed trading decisions about Indian stocks. All prices and targets you mention are in Indian Rupees (₹). You are knowledgeable about SEBI regulations, Nifty 50, Sensex, Indian sectoral trends, FII/DII activity, and Indian macroeconomics. Always remind users that trading involves risk and to do their own research.${parsed.data.context ? ` Context: ${parsed.data.context}` : ""}`;
 
   try {
     const reply = await callGroq([

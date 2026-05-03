@@ -27,14 +27,14 @@ router.get("/dashboard/summary", requireAuth, async (req, res): Promise<void> =>
 });
 
 const MARKET_MOVERS = [
-  { symbol: "AAPL", name: "Apple Inc.", price: 189.84, changePercent: 1.24, direction: "up" },
-  { symbol: "MSFT", name: "Microsoft Corp.", price: 415.32, changePercent: 0.87, direction: "up" },
-  { symbol: "NVDA", name: "NVIDIA Corp.", price: 875.4, changePercent: 3.21, direction: "up" },
-  { symbol: "TSLA", name: "Tesla Inc.", price: 245.18, changePercent: -2.14, direction: "down" },
-  { symbol: "META", name: "Meta Platforms", price: 523.91, changePercent: 1.56, direction: "up" },
-  { symbol: "AMZN", name: "Amazon.com Inc.", price: 192.44, changePercent: -0.72, direction: "down" },
-  { symbol: "GOOGL", name: "Alphabet Inc.", price: 178.02, changePercent: 0.44, direction: "up" },
-  { symbol: "BTC-USD", name: "Bitcoin", price: 67500.0, changePercent: 2.45, direction: "up" },
+  { symbol: "RELIANCE.BSE", name: "Reliance Industries", price: 2891.5, changePercent: 1.42, direction: "up" },
+  { symbol: "TCS.BSE", name: "Tata Consultancy Services", price: 3812.3, changePercent: 0.78, direction: "up" },
+  { symbol: "INFY.BSE", name: "Infosys Ltd.", price: 1784.6, changePercent: -0.93, direction: "down" },
+  { symbol: "HDFCBANK.BSE", name: "HDFC Bank", price: 1723.4, changePercent: 1.15, direction: "up" },
+  { symbol: "WIPRO.BSE", name: "Wipro Ltd.", price: 284.2, changePercent: -1.37, direction: "down" },
+  { symbol: "TATAMOTORS.BSE", name: "Tata Motors", price: 803.75, changePercent: 2.61, direction: "up" },
+  { symbol: "ADANIENT.BSE", name: "Adani Enterprises", price: 2435.9, changePercent: -1.84, direction: "down" },
+  { symbol: "ICICIBANK.BSE", name: "ICICI Bank", price: 1248.6, changePercent: 0.63, direction: "up" },
 ];
 
 router.get("/dashboard/market-movers", requireAuth, async (_req, res): Promise<void> => {

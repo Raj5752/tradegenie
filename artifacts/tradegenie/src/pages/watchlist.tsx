@@ -17,6 +17,19 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
+const POPULAR_INDIAN_STOCKS = [
+  { symbol: "RELIANCE.BSE", name: "Reliance Industries" },
+  { symbol: "TCS.BSE", name: "Tata Consultancy Services" },
+  { symbol: "INFY.BSE", name: "Infosys Ltd." },
+  { symbol: "HDFCBANK.BSE", name: "HDFC Bank" },
+  { symbol: "WIPRO.BSE", name: "Wipro Ltd." },
+  { symbol: "TATAMOTORS.BSE", name: "Tata Motors" },
+  { symbol: "ADANIENT.BSE", name: "Adani Enterprises" },
+  { symbol: "ICICIBANK.BSE", name: "ICICI Bank" },
+  { symbol: "SBIN.BSE", name: "State Bank of India" },
+  { symbol: "BAJFINANCE.BSE", name: "Bajaj Finance" },
+];
+
 function QuoteCell({ symbol }: { symbol: string }) {
   const { data, isLoading } = useGetQuote(symbol, {
     query: { queryKey: getGetQuoteQueryKey(symbol) },
@@ -25,7 +38,7 @@ function QuoteCell({ symbol }: { symbol: string }) {
   if (!data) return <span className="text-muted-foreground text-xs">N/A</span>;
   return (
     <div className="text-right">
-      <div className="font-semibold font-mono text-sm">${data.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+      <div className="font-semibold font-mono text-sm">₹{data.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       <div className={cn("text-xs font-mono flex items-center justify-end gap-0.5", data.changePercent >= 0 ? "gain" : "loss")}>
         {data.changePercent >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
         {data.changePercent >= 0 ? "+" : ""}{data.changePercent.toFixed(2)}%
@@ -81,7 +94,7 @@ export default function Watchlist() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Watchlist</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Track your favorite stocks and crypto</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Track NSE &amp; BSE stocks</p>
         </div>
         <Button
           data-testid="button-add-symbol"
@@ -103,7 +116,7 @@ export default function Watchlist() {
               <Input
                 data-testid="input-symbol-search"
                 className="pl-9"
-                placeholder="Search stocks or crypto (e.g. AAPL, BTC)..."
+                placeholder="Search Indian stocks (e.g. RELIANCE.BSE, TCS.NSE)..."
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 autoFocus
@@ -159,12 +172,23 @@ export default function Watchlist() {
             ))}
           </div>
         ) : !watchlist?.length ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="flex flex-col items-center justify-center py-12 text-center px-4">
             <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
               <Star className="w-6 h-6 text-muted-foreground" />
             </div>
-            <h3 className="text-sm font-medium text-foreground">No symbols yet</h3>
-            <p className="text-xs text-muted-foreground mt-1">Add stocks or crypto to start tracking</p>
+            <h3 className="text-sm font-medium text-foreground">No stocks yet</h3>
+            <p className="text-xs text-muted-foreground mt-1 mb-5">Add popular Indian stocks to get started</p>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {POPULAR_INDIAN_STOCKS.map((s) => (
+                <button
+                  key={s.symbol}
+                  onClick={() => addSymbol(s.symbol, s.name, "Equity")}
+                  className="text-xs px-3 py-1.5 bg-card border border-card-border rounded-full hover:border-primary/60 hover:text-primary transition-colors font-mono"
+                >
+                  {s.symbol.replace(".BSE", "")}
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="divide-y divide-border">

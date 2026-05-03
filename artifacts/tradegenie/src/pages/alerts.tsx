@@ -93,7 +93,7 @@ export default function Alerts() {
               <Label>Symbol</Label>
               <Input
                 data-testid="input-alert-symbol"
-                placeholder="AAPL"
+                placeholder="RELIANCE.BSE"
                 {...register("symbol")}
                 className={cn(errors.symbol ? "border-destructive" : "", "uppercase")}
               />
@@ -112,12 +112,12 @@ export default function Alerts() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Target Price ($)</Label>
+              <Label>Target Price (₹)</Label>
               <Input
                 data-testid="input-alert-price"
                 type="number"
                 step="0.01"
-                placeholder="150.00"
+                placeholder="2500.00"
                 {...register("targetPrice")}
                 className={errors.targetPrice ? "border-destructive" : ""}
               />
@@ -232,7 +232,7 @@ function AlertRow({
         <div>
           <div className="flex items-center gap-1.5">
             <span className="font-bold text-sm font-mono">{alert.symbol}</span>
-            <span className="text-xs text-muted-foreground">{alert.condition} ${alert.targetPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+            <span className="text-xs text-muted-foreground">{alert.condition} ₹{alert.targetPrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">
             {alert.triggeredAt

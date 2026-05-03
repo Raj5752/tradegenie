@@ -27,7 +27,7 @@ export default function Dashboard() {
   const { data: movers, isLoading: moversLoading } = useGetMarketMovers();
   const chat = useChatWithAssistant();
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", content: "Hello! I'm TradeGenie, your AI trading assistant. Ask me anything about stocks, market trends, or trading strategies." },
+    { role: "assistant", content: "Hello! I'm TradeGenie, your AI assistant for Indian stock markets (NSE & BSE). Ask me anything about Nifty 50, Sensex, or any Indian stock." },
   ]);
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -143,7 +143,7 @@ export default function Dashboard() {
                         <span className="font-semibold text-sm text-foreground font-mono">{m.symbol}</span>
                         <span className="text-xs text-muted-foreground truncate max-w-[120px]">{m.name}</span>
                       </div>
-                      <div className="text-xs text-muted-foreground font-mono mt-0.5">${m.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                      <div className="text-xs text-muted-foreground font-mono mt-0.5">₹{m.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
                     <div className={cn("flex items-center gap-1 text-sm font-semibold font-mono", m.direction === "up" ? "gain" : "loss")}>
                       {m.direction === "up" ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
